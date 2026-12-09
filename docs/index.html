@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud OpenStack</title>
+<style>
+:root{--bg:#050d1c;--panel:#0a1a33;--line:#1e3a5f;--cyan:#38bdf8;--teal:#5eead4;--violet:#a78bfa;--amber:#fbbf24;--red:#f87171;--txt:#e6f1ff;--mut:#8fb3d9}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at 50% 0%,#0d2a4d 0%,var(--bg) 60%);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+header{padding:28px 20px 8px;text-align:center}
+h1{font-size:clamp(22px,4vw,36px);font-weight:800;letter-spacing:-.01em}
+h1 span{color:var(--teal)}
+.sub{color:var(--mut);margin-top:6px;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 340px;gap:16px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.stage{background:rgba(10,26,51,.7);border:1px solid var(--line);border-radius:18px;padding:12px;position:relative;overflow:hidden}
+.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+svg{width:100%;height:auto;display:block;position:relative}
+.node{cursor:pointer}
+.node rect{transition:stroke .2s,filter .2s}
+.node:hover rect.box,.node.sel rect.box{stroke:#fff;filter:drop-shadow(0 0 10px rgba(56,189,248,.8))}
+.node.off{opacity:.25}
+.node.off text{text-decoration:line-through}
+.lbl{fill:var(--txt);font-weight:700;font-size:17px}
+.sm{fill:var(--mut);font-size:12.5px}
+.zone{fill:none;stroke-dasharray:8 6;stroke-width:2}
+.flow{fill:none;stroke-width:2.5;stroke-dasharray:7 7;opacity:.55}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative}
+button{background:#0e2a4c;color:var(--txt);border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:.15s}
+button:hover{background:#13396a}
+button.on{background:var(--cyan);color:#04121f}
+button:disabled{opacity:.5;cursor:wait}
+.narr{margin-top:12px;min-height:58px;background:#071528;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45;position:relative}
+aside{background:rgba(10,26,51,.8);border:1px solid var(--line);border-radius:18px;padding:18px}
+aside h2{font-size:20px;margin-bottom:4px}
+aside .tag{display:inline-block;font-size:12px;color:#04121f;background:var(--teal);border-radius:6px;padding:2px 8px;margin-bottom:10px}
+aside p{color:#cfe3ff;font-size:14.5px;line-height:1.5;margin:8px 0}
+aside ul{padding-left:18px;color:#cfe3ff;font-size:14px;line-height:1.55}
+pre{background:#030b17;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:#a5f3fc;overflow:auto;margin-top:10px;white-space:pre-wrap}
+.gauge{height:10px;background:#071528;border-radius:6px;overflow:hidden;margin:4px 0 10px;border:1px solid var(--line)}
+.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));transition:width 1s}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:18px}
+footer a{color:var(--cyan)}
+.ic{width:15px;height:15px;vertical-align:-3px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}</style>
+</head>
+<body>
+<header>
+ <h1>Mon cloud OpenStack <span>· démo interactive</span></h1>
+ <div class="sub">Clique sur un composant pour le comprendre, ou lance un scénario.</div>
+</header>
+<div class="wrap">
+ <div>
+  <div class="stage">
+   <svg id="svg" viewBox="0 55 820 450">
+    <defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect id="z-lab" x="200" y="70" width="610" height="300" rx="14" class="zone" fill="none" stroke="#38bdf8" stroke-width="2"/>
+<text x="216" y="94" style="fill:#38bdf8;font-weight:700;font-size:15px">lab Vagrant + VirtualBox · OpenStack 2025.2 déployé par Kolla-Ansible</text>
+<rect id="z-proj" x="420" y="110" width="375" height="240" rx="14" class="zone" fill="none" stroke="#5eead4" stroke-width="2"/>
+<text x="436" y="134" style="fill:#5eead4;font-weight:700;font-size:15px">projet « TP »</text>
+<path id="p-ssh" class="flow" stroke="#38bdf8" d="M160 200 H300 V420 H560 V310"/>
+<path id="p-deploy" class="flow" stroke="#fbbf24" d="M160 150 H215"/>
+<path id="p-rt" class="flow" stroke="#5eead4" d="M540 290 V250 H600"/>
+<g class="node" data-k="pc" id="n-pc" transform="translate(20,120)">
+<rect class="box" width="140" height="150" rx="12" fill="#0e2a4c" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="16" y="30" text-anchor="start" class="lbl" style="fill:#e6f1ff">Poste du lab</text>
+<text x="16" y="52" text-anchor="start" class="sm">passerelle</text>
+<text x="16" y="71" text-anchor="start" class="sm">203.0.113.1</text>
+<text x="16" y="90" text-anchor="start" class="sm">client openstack</text>
+<text x="16" y="109" text-anchor="start" class="sm">ssh -i clé.pem</text>
+</g>
+<g class="node" data-k="ctrl" id="n-ctrl" transform="translate(215,110)">
+<rect class="box" width="190" height="110" rx="12" fill="#0e2a4c" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="16" y="30" text-anchor="start" class="lbl" style="fill:#e6f1ff">controller1</text>
+<text x="16" y="52" text-anchor="start" class="sm">Keystone · Glance</text>
+<text x="16" y="71" text-anchor="start" class="sm">Nova · Neutron (OVN)</text>
+<text x="16" y="90" text-anchor="start" class="sm">Horizon</text>
+</g>
+<g class="node" data-k="comp" id="n-comp" transform="translate(215,235)">
+<rect class="box" width="190" height="80" rx="12" fill="#0e2a4c" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="16" y="30" text-anchor="start" class="lbl" style="fill:#e6f1ff">compute1</text>
+<text x="16" y="52" text-anchor="start" class="sm">fait tourner</text>
+<text x="16" y="71" text-anchor="start" class="sm">les instances</text>
+</g>
+<g class="node" data-k="img" id="n-img" transform="translate(435,150)">
+<rect class="box" width="150" height="70" rx="12" fill="#14123a" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="16" y="30" text-anchor="start" class="lbl" style="fill:#e6f1ff">image cirros</text>
+<text x="16" y="52" text-anchor="start" class="sm">flavor MON_GABARIT</text>
+</g>
+<g class="node" data-k="inst" id="n-inst" transform="translate(600,150)">
+<rect class="box" width="180" height="110" rx="12" fill="#0e2a4c" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="16" y="30" text-anchor="start" class="lbl" style="fill:#e6f1ff">vm-cirros</text>
+<text x="16" y="52" text-anchor="start" class="sm">192.168.10.x</text>
+<text x="16" y="71" text-anchor="start" class="sm">groupe de sécurité :</text>
+<text x="16" y="90" text-anchor="start" class="sm">SSH 22 + ping</text>
+</g>
+<g class="node" data-k="rt" id="n-rt" transform="translate(435,240)">
+<rect class="box" width="150" height="70" rx="12" fill="#0e2a4c" stroke="#5eead4" stroke-width="1.5"/>
+<text x="16" y="30" text-anchor="start" class="lbl" style="fill:#e6f1ff">TP-router</text>
+<text x="16" y="52" text-anchor="start" class="sm">NAT · IP flottante</text>
+</g>
+<g class="node" data-k="pub" id="n-pub" transform="translate(480,395)">
+<rect class="box" width="300" height="60" rx="12" fill="#2a2208" stroke="#fbbf24" stroke-width="1.5"/>
+<text x="16" y="30" text-anchor="start" class="lbl" style="fill:#fde68a">reseau-public 203.0.113.0/24</text>
+<text x="16" y="52" text-anchor="start" class="sm">pool d&#x27;IP flottantes .10 → .100</text>
+</g>
+<text id="m-ok" x="690" y="290" text-anchor="middle" style="fill:#86efac;font-size:14px;font-weight:400;opacity:0" data-icon="check">SSH OK via 203.0.113.x</text>
+    <g id="dots"></g>
+   </svg>
+  </div>
+  <div class="btns">
+<button data-s="deploy"><svg class='ic' viewBox='0 0 24 24'><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>Déployer le cloud</button>
+<button data-s="net"><svg class='ic' viewBox='0 0 24 24'><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>Réseaux et routeur</button>
+<button data-s="ssh"><svg class='ic' viewBox='0 0 24 24'><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>IP flottante + SSH</button>
+  </div>
+  <div class="narr" id="narr">Choisis un scénario, ou clique sur un composant du schéma.</div>
+ </div>
+ <aside id="panel">
+  <span class="tag">Projet</span>
+  <h2>Mon cloud OpenStack</h2>
+  <p>Déployer un vrai cloud privé OpenStack en conteneurs avec Kolla-Ansible, puis y créer un projet complet : utilisateur, image, réseaux, routeur, instance joignable en SSH par une IP flottante.</p>
+  <ul><li>Lab : Vagrant + VirtualBox + Kolla-Ansible</li><li>7 objectifs du TP1 validés</li><li>Dépannages : réseau VirtualBox, Keystone, clés</li></ul>
+ </aside>
+</div>
+<footer>TP Orchestration Cloud OpenStack · ESEO Angers · 5ᵉ année Cloud, Systèmes &amp; Sécurité · <a href="https://github.com/As-haend/tp-openstack-kolla">code source</a></footer>
+<script>
+const info={"pc": {"tag": "Opérateur", "t": "Poste du lab", "p": "Pilote le lab (Vagrant, client openstack) et sert de passerelle au réseau public 203.0.113.0/24.", "code": "make start   # crée les VM et lance Kolla-Ansible\nmake creds   # mot de passe admin\n. admin-openrc.sh\nopenstack network list --external"}, "ctrl": {"tag": "Nœud", "t": "controller1", "p": "Fait tourner les services de contrôle d'OpenStack, chacun dans un conteneur : Keystone (identité), Glance (images), Nova (calcul), Neutron (réseau), Horizon (interface web).", "ul": ["Déployé automatiquement par Kolla-Ansible"]}, "comp": {"tag": "Nœud", "t": "compute1", "p": "L'hyperviseur qui exécute réellement les machines virtuelles (instances)."}, "img": {"tag": "Glance", "t": "Image et gabarit", "p": "cirros est une mini image Linux de test. Le gabarit (flavor) fixe le CPU, la RAM et le disque de l'instance."}, "inst": {"tag": "Nova", "t": "Instance vm-cirros", "p": "Une machine virtuelle sur le réseau privé du projet. Son groupe de sécurité (pare-feu virtuel) n'autorise que SSH et le ping.", "code": "openstack server create vm-cirros --image cirros \\\n  --flavor MON_GABARIT --network TP-network \\\n  --security-group TP-secgroup --key-name MA_PAIRE_DE_CLES --wait"}, "rt": {"tag": "Neutron", "t": "Routeur et IP flottante", "p": "Le routeur relie le réseau privé au réseau public. L'IP flottante est une adresse publique traduite (NAT 1:1) vers l'IP privée de l'instance, et déplaçable vers une autre instance.", "code": "openstack floating ip create reseau-public\nopenstack server add floating ip vm-cirros <IP>"}, "pub": {"tag": "Neutron", "t": "Réseau public", "p": "Réseau « flat » relié à l'interface physique du contrôleur, créé par l'admin. Il fournit les IP flottantes."}};
+const SCEN={"deploy": [{"show": "pc", "say": "1/2 · <code>make start</code> : Vagrant crée les VM, puis Kolla-Ansible installe OpenStack en conteneurs (30 à 60 min).", "go": "p-deploy", "color": "#fbbf24", "off": ["ctrl", "comp"], "wait": 900}, {"say": "2/2 · Les services démarrent sur controller1 et compute1. Horizon devient accessible.", "on": ["ctrl", "comp"], "show": "ctrl", "wait": 1600}], "net": [{"show": "pub", "say": "1/3 · En admin : le réseau public 203.0.113.0/24 (type flat), avec un pool d'IP flottantes.", "off": ["rt", "inst", "img"], "wait": 1200}, {"show": "rt", "say": "2/3 · Dans le projet TP : un réseau privé 192.168.10.0/24, puis un routeur branché sur les deux.", "on": ["rt"], "go": "p-rt", "color": "#5eead4"}, {"say": "3/3 · Les instances du réseau privé peuvent maintenant sortir, et être jointes par IP flottante.", "on": ["img", "inst"], "wait": 1400}], "ssh": [{"show": "rt", "say": "1/2 · On alloue une IP flottante sur reseau-public et on l'associe à vm-cirros.", "wait": 1300}, {"show": "inst", "say": "2/2 · Depuis le poste : <code>ssh -i cle.pem cirros@203.0.113.x</code>. Le routeur traduit vers l'IP privée : connexion réussie.", "go": "p-ssh", "color": "#38bdf8", "ms": 1600, "fade": [["m-ok", 1]], "wait": 2000}]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const narr=$('#narr'), panel=$('#panel'), dots=$('#dots');
+function show(k){$$('.node').forEach(n=>n.classList.toggle('sel',n.dataset.k===k));const d=info[k];if(!d)return;
+ panel.innerHTML=`<span class="tag">${d.tag}</span><h2>${d.t}</h2><p>${d.p}</p>${d.ul&&d.ul.length?'<ul>'+d.ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>':''}${d.code?'<pre>'+d.code.replace(/</g,'&lt;')+'</pre>':''}`;}
+$$('.node').forEach(n=>n.addEventListener('click',()=>show(n.dataset.k)));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function travel(pathId,color,rev=false,ms=900){const p=$('#'+pathId);if(!p)return;const L=p.getTotalLength();const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',7);c.setAttribute('fill',color);c.setAttribute('filter','url(#glow)');dots.appendChild(c);const t0=performance.now();
+ await new Promise(res=>{function f(t){let k=Math.min((t-t0)/ms,1);const pt=p.getPointAtLength((rev?1-k:k)*L);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);k<1?requestAnimationFrame(f):res()}requestAnimationFrame(f)});c.remove();}
+function el(id){return document.getElementById(id)||document.getElementById('n-'+id)}
+function fade(id,v){const e=el(id);if(!e)return;e.style.transition='opacity .5s';e.style.opacity=v}
+function off(k,v){$$(`.node[data-k="${k}"]`).forEach(n=>n.classList.toggle('off',v))}
+const touched=new Set();
+async function run(st){
+ if(st.say!==undefined) narr.innerHTML=st.say;
+ if(st.show) show(st.show);
+ if(st.panel) panel.innerHTML=st.panel;
+ if(st.off) st.off.forEach(k=>{off(k,1);touched.add('o:'+k)});
+ if(st.on) st.on.forEach(k=>off(k,0));
+ if(st.fade) st.fade.forEach(([id,v])=>{fade(id,v);if(v)touched.add('f:'+id)});
+ if(st.stroke){const e=el(st.stroke[0]);if(e){if(!e.dataset.s0)e.dataset.s0=e.getAttribute('stroke');e.setAttribute('stroke',st.stroke[1]);touched.add('s:'+st.stroke[0])}}
+ if(st.go) await travel(st.go,st.color||'#38bdf8',st.rev,st.ms||900);
+ if(st.par) await Promise.all(st.par.map(g=>travel(g.go,g.color||'#38bdf8',g.rev,g.ms||900)));
+ await sleep(st.wait!==undefined?st.wait:500);
+}
+function reset(){touched.forEach(t=>{const [k,v]=[t.slice(0,1),t.slice(2)];if(k==='o')off(v,0);if(k==='f')fade(v,0);if(k==='s'){const e=el(v);if(e&&e.dataset.s0)e.setAttribute('stroke',e.dataset.s0)}});touched.clear();}
+let busy=false;
+$$('button[data-s]').forEach(b=>b.addEventListener('click',async()=>{if(busy)return;busy=true;$$('button[data-s]').forEach(x=>{x.disabled=x!==b;x.classList.toggle('on',x===b)});
+ try{for(const st of SCEN[b.dataset.s])await run(st);await sleep(900);reset();}finally{busy=false;$$('button[data-s]').forEach(x=>{x.disabled=false;x.classList.remove('on')})}}));
+</script>
+<script>(()=>{const I={"check": "<path d=\"M20 6 9 17l-5-5\" />"};const NS='http://www.w3.org/2000/svg';
+document.querySelectorAll('text[data-icon]').forEach(t=>{const b=t.getBBox(),s=Math.max(13,b.height*.95);
+const g=document.createElementNS(NS,'g');if(t.id){g.id=t.id;t.removeAttribute('id');}
+g.style.opacity=t.style.opacity;t.style.opacity=1;t.parentNode.insertBefore(g,t);
+const i=document.createElementNS(NS,'g');i.setAttribute('transform',`translate(${b.x-s-5},${b.y+(b.height-s)/2}) scale(${s/24})`);
+i.setAttribute('fill','none');i.setAttribute('stroke',getComputedStyle(t).fill);i.setAttribute('stroke-width','2.2');
+i.setAttribute('stroke-linecap','round');i.setAttribute('stroke-linejoin','round');i.innerHTML=I[t.dataset.icon];g.append(i,t);});})();</script></body>
+</html>
